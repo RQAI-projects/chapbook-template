@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { BLOCK_TYPES, normalisePage } from './schema.mjs';
 import { renderPage, clockSpan, lengthOf, zonedTime, spaceEvent, icsText, icsEscape, icsFold, googleCalendarHref, calendarFiles, datesHrefOf, longDate, CALENDAR_DIR, RESERVED_SLUGS, needsSignature } from './render.mjs';
 
 const SITE = { name: 'Kneadwell', url: 'https://kneadwell.example/', professional: { phone: '01632 960 123', location: '4 Mill Lane\nLeeds LS1 1AA', timeZone: 'Europe/London' } };
@@ -223,12 +224,27 @@ test('a Thank you page has one quiet line to the dated classes, only when the we
   const pages = [page([spaces([ITEM])], 'events')];
   const href = datesHrefOf(pages, { site: SITE, today: '2026-03-01' });
   assert.equal(href, '/events/#dates-sp1');
-  assert.ok(draw([thanks], { datesHref: href }).includes('<p class="cb-cal-line"><a class="cb-link" href="/events/#dates-sp1">Booked a date with us? Add it to your calendar</a></p>'));
+  // Round D (payments walk T1): the words say what the link does: it opens the dates, not a calendar.
+  assert.ok(draw([thanks], { datesHref: href }).includes('<p class="cb-cal-line"><a class="cb-link" href="/events/#dates-sp1">See our dates</a></p>'));
+  assert.ok(!draw([thanks], { datesHref: href }).includes('Add it to your calendar'));
   assert.ok(!draw([thanks]).includes('cb-cal-line'), 'no dates, no line');
   assert.equal(datesHrefOf([page([spaces([{ ...ITEM, left: 0 }])])], { site: SITE, today: '2026-03-01' }), '');
   assert.equal(datesHrefOf(pages, { site: SITE, today: '2026-04-01' }), '');
   // Only the Thank you page's opening says it.
   assert.ok(!draw([{ ...thanks, role: 'hero' }], { datesHref: href }).includes('cb-cal-line'));
+});
+
+test('the owner can leave the dates line off the Thank you page (round D, T1)', () => {
+  const thanks = { id: 't1', type: 'hero', role: 'thanks', variant: 'minimal', data: { heading: 'Thank you', noDates: true } };
+  const href = datesHrefOf([page([spaces([ITEM])], 'events')], { site: SITE, today: '2026-03-01' });
+  assert.ok(!draw([thanks], { datesHref: href }).includes('cb-cal-line'), 'left off');
+  // The setting is a switch on the opening, shown only on a Thank you page's opening.
+  assert.deepEqual(BLOCK_TYPES.hero.fields.noDates, { kind: 'bool', label: 'Leave out the line to your dates', onlyRole: 'thanks' });
+  assert.equal(normalisePage(page([thanks])).blocks[0].data.noDates, true, 'kept when saved');
+  // In the editor, the Thank you opening's guide says when the line shows, and that it can be left out.
+  const ed = (b) => renderPage(page([b]), { site: SITE, today: '2026-03-01', editable: true });
+  assert.match(ed({ ...thanks, data: { heading: 'Thank you' } }), /When your website has dated classes or events with places left, a line under this opening, See our dates, takes people to them\. Settings can leave it out\./);
+  assert.doesNotMatch(ed(thanks), /See our dates, takes people/);
 });
 
 test('a page without Spaces remaining draws exactly as before', () => {

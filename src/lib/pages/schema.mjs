@@ -341,6 +341,9 @@ export const BLOCK_TYPES = {
     fields: {
       kicker: L(100, 'Short label'), heading: HEAD, rotate: { ...L(160, 'Changing words', 'e.g. brands, websites, films'), panel: true, hint: 'A few words with commas between them. They take turns at the end of the heading.' }, word: L(12, 'Big word', 'e.g. Fresh'), intro: R(1200, 'Introduction'), picture: PIC(), pictures: { kind: 'pictures', max: 6, label: 'More photos' },
       video: { kind: 'video', label: 'Video' }, buttons: BTNS(2), details: { kind: 'bool', label: 'Show opening hours, address and phone' },
+      // A Thank you page's line to the dated classes (round D, T1). Only a Thank you page's opening
+      // draws it, so the app shows this switch only there (`onlyRole`).
+      noDates: { kind: 'bool', label: 'Leave out the line to your dates', onlyRole: 'thanks' },
       // A booking bar under the buttons: a date (and how many people), then one button that opens
       // the booking page, WhatsApp or an email with the request written out. The page never sends
       // anything itself.
