@@ -334,3 +334,19 @@ test('consultant doctors: a portrait set in type, a photo that opens from a circ
   }
   for (const k of batch.matchAll(/@keyframes [\w-]+\{([^@]*?)\}\}/g)) assert.doesNotMatch(k[1], /(width|height|left|top|margin|clip-path):/);
 });
+
+test('the phone Book bar never rests on a pay button (round D, payments walk P15)', async () => {
+  const A = await import('../../scripts/page-actions.js');
+  const css = readFileSync(new URL('../../styles/signature.css', import.meta.url), 'utf8');
+  for (const href of ['https://buy.stripe.com/abc', 'https://donate.stripe.com/x', 'https://paypal.me/sam', 'https://www.paypal.com/ncp/payment/A1', 'https://pay.sumup.com/b2c/Q1', 'https://square.link/u/A', 'https://checkout.square.site/merchant/x']) assert.ok(A.isPayHref(href), href);
+  for (const href of ['https://cal.com/sam', '/contact/', 'tel:01632960123', 'https://buy.stripe.com.evil.example/x', 'http://buy.stripe.com/abc', '', null]) assert.ok(!A.isPayHref(href), String(href));
+  // A pay button lies under the bar when any of it is in the bar's strip at the foot of the screen.
+  assert.equal(A.underBar({ top: 740, bottom: 788 }, 844, 76), true);
+  assert.equal(A.underBar({ top: 760, bottom: 808 }, 844, 76), true);
+  assert.equal(A.underBar({ top: 600, bottom: 648 }, 844, 76), false);
+  assert.equal(A.underBar({ top: 900, bottom: 948 }, 844, 76), false, 'below the screen: nothing to cover');
+  const js = readFileSync(new URL('../../scripts/page-actions.js', import.meta.url), 'utf8');
+  assert.match(js, /hidden\.add\('pay'\)/, 'the bar steps away while a pay button is under it');
+  // While the bar is up, a button reached by Tab or by a link is scrolled clear of it.
+  assert.match(css, /html:has\(\.cb-bookbar\.is-live\)\{scroll-padding-bottom:calc\(5rem \+ env\(safe-area-inset-bottom\)\)\}/);
+});

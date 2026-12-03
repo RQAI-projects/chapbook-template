@@ -55,6 +55,9 @@
   .cb-bookbar .cb-btn{flex:1;min-height:3rem}
   /* Room under the page, so the bar never rests on the last lines of the footer. */
   body:has(.cb-bookbar.is-live){padding-bottom:calc(4.4rem + env(safe-area-inset-bottom))}
+  /* A button reached by Tab or a link is scrolled clear of the bar (round D, P15); the script also
+     moves the bar away while a pay button is under it. */
+  html:has(.cb-bookbar.is-live){scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
   body:has(.cb-bookbar.is-live.is-on) .cbm-pause{bottom:calc(5rem + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.cb-bookbar{transition:none!important}}

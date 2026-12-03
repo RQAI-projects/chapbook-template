@@ -35,6 +35,12 @@ export function isoToday(now = new Date()) {
 }
 
 // ---- signature sections: the pure parts ------------------------------------------------------
+// A pay button's address: a payment page the website recognises (schema.mjs PAY_HOSTS), by host.
+const PAY_HREF = /^https:\/\/(?:(?:buy|book|donate)\.stripe\.com|(?:www\.)?paypal\.me|(?:www\.)?(?:sandbox\.)?paypal\.com|pay\.sumup\.com|(?:sandbox\.)?square\.link|checkout\.square\.site)\//i;
+export const isPayHref = (href) => PAY_HREF.test(String(href ?? ''));
+// Whether a button (its box on screen) is under the phone Book bar, which covers the last `barH`
+// pixels of a screen `screenH` tall (round D, payments walk P15).
+export const underBar = (r, screenH, barH) => r.bottom > screenH - barH && r.top < screenH;
 // What a number of spaces is called: "6 spaces left", "Last 2", "Last space", "Full".
 export const spacesText = (left) => (!(left > 0) ? 'Full' : left === 1 ? 'Last space' : left === 2 ? 'Last 2' : `${Math.floor(left)} spaces left`);
 // Whether a line of opening hours ("Mon to Fri", "Saturday", "Tue, Thu and Sat", "Every day")
@@ -698,6 +704,21 @@ export function initPageActions(doc = document, win = window, { open, preview = 
       // while the strip itself is (its own Book button is there), and over the foot of the page.
       for (const el of [section, root.querySelector('.cb-opening'), doc.querySelector('footer.site-footer, body > footer')]) if (el) io.observe(el);
       undo.push(() => io.disconnect());
+    }
+    // Never over a pay button (round D, payments walk P15): while one is in the strip of screen
+    // the bar covers, the bar steps away, and it comes back once the button has moved up.
+    const pays = [...root.querySelectorAll('a.cb-btn[href]')].filter((a) => !bar.contains(a) && (a.classList.contains('cb-pl-pay') || isPayHref(a.getAttribute('href'))));
+    if (pays.length) {
+      let queued = false;
+      const check = () => {
+        queued = false;
+        const h = win.innerHeight || doc.documentElement.clientHeight, barH = (bar.offsetHeight || 72) + 8;
+        if (pays.some((a) => underBar(a.getBoundingClientRect(), h, barH))) hidden.add('pay'); else hidden.delete('pay');
+        sync();
+      };
+      const soon = () => { if (!queued) { queued = true; (win.requestAnimationFrame || ((f) => clock.setTimeout(f, 16)))(check); } };
+      on(win, 'scroll', soon, { passive: true }); on(win, 'resize', soon);
+      check();
     }
     sync();
   }
