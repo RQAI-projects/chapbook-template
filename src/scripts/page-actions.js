@@ -390,8 +390,10 @@ export function orderTotal(lines) {
 }
 // A PayPal.me link with no amount in it (paypal.me/name) is given the order's total, so the
 // customer does not have to type it: paypal.me/name/19.50GBP. Only a single total in a currency
-// that is known for certain and that PayPal takes is filled in. A "$" or "¥" could be one of
-// several currencies, and a price with no currency could be anything, so with those, with
+// that is known for certain and that PayPal takes is filled in. A "$" total (and "USD", read as
+// "$") goes on with no code, paypal.me/name/19.50, which PayPal asks for in the account's own
+// currency: a business pricing in dollars takes dollars (round D, payments review M7). A "¥"
+// could be yen or yuan, and a price with no currency could be anything, so with those, with
 // anything priced on request, or with no total, the link stays exactly as it was pasted, and so
 // does every other kind of pay link.
 const PAYPAL_ME = /^(https:\/\/(?:www\.)?(?:paypal\.me|paypal\.com\/paypalme))\/([A-Za-z0-9_.-]{1,40})\/?(\?[^#]*)?$/i;
@@ -400,6 +402,7 @@ const WHOLE_ONLY = new Set(['JPY', 'HUF', 'TWD']);
 export function payWithTotal(href, t) {
   const m = PAYPAL_ME.exec(String(href || '').trim());
   if (!m || !t || t.mixed || t.onRequest || !t.priced || !(t.pence > 0)) return href;
+  if (t.sign === '$') return `${m[1]}/${m[2]}/${(t.pence / 100).toFixed(2)}${m[3] || ''}`;
   const code = t.sign === '£' ? 'GBP' : t.sign === '€' ? 'EUR' : t.sign;
   if (!PAYPAL_CODES.has(code)) return href;
   const amount = WHOLE_ONLY.has(code) ? String(Math.round(t.pence / 100)) : (t.pence / 100).toFixed(2);

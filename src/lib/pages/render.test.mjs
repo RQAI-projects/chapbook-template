@@ -812,7 +812,13 @@ test('page actions: a PayPal.me pay link with no amount is given the order total
   assert.equal(A.payWithTotal('https://www.paypal.com/paypalme/harbourkitchen/', two), 'https://www.paypal.com/paypalme/harbourkitchen/19.00GBP');
   assert.equal(A.payWithTotal('https://paypal.me/harbourkitchen?country.x=GB&locale.x=en_GB', two), 'https://paypal.me/harbourkitchen/19.00GBP?country.x=GB&locale.x=en_GB', 'PayPal’s own share link keeps its ending');
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '€1.500', qty: 1 }])), 'https://paypal.me/harbour/1500.00EUR');
-  for (const price of ['$12.50', '¥88', '12.50', 'ISK 1.500', 'ZAR 150']) assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price, qty: 1 }])), 'https://paypal.me/harbour', `${price}: a currency not known for certain, or one PayPal does not take, is not filled in`);
+  // Dollars (round D, payments review M7): the amount alone, which PayPal reads in the account's own
+  // currency (PayPal.Me help: "paypal.me/name/25" asks for 25.00 in your default currency). A price
+  // in USD is read as "$", so it is the same.
+  assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '$12.50', qty: 2 }])), 'https://paypal.me/harbour/25.00');
+  assert.equal(A.payWithTotal('https://paypal.me/harbour?country.x=US', total([{ name: 'A', price: '12 USD', qty: 1 }])), 'https://paypal.me/harbour/12.00?country.x=US');
+  assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '$2', qty: 1 }, { name: 'B', price: '£2', qty: 1 }])), 'https://paypal.me/harbour', 'mixed: nothing');
+  for (const price of ['¥88', '12.50', 'ISK 1.500', 'ZAR 150']) assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price, qty: 1 }])), 'https://paypal.me/harbour', `${price}: a currency not known for certain, or one PayPal does not take, is not filled in`);
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '1 500 HUF', qty: 1 }])), 'https://paypal.me/harbour/1500HUF', 'whole numbers where PayPal wants them');
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '120 SEK', qty: 2 }])), 'https://paypal.me/harbour/240.00SEK');
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: 'CHF 12', qty: 1 }])), 'https://paypal.me/harbour/12.00CHF');
