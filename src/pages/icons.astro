@@ -9,12 +9,12 @@ if (import.meta.env.PROD) return Astro.redirect(withBase('/'), 302);
     <div class="container">
       <header class="ico-head" data-reveal>
         <h1 class="display" style="font-size:clamp(1.9rem,5vw,2.8rem)">Icons</h1>
-        <p class="lead">A few thousand line icons — places, monuments, tech, medicine, nature and more.
+        <p class="lead">A few thousand line icons: places, monuments, tech, medicine, nature and more.
           Use any as a post glyph (<code>icon:&lt;name&gt;</code>) or inline. Click one to copy its token.</p>
       </header>
 
       <div class="ico-controls">
-        <input id="icoSearch" type="search" placeholder="Search — stethoscope, castle, cpu, tree, bone…" autocomplete="off" />
+        <input id="icoSearch" type="search" placeholder="Search: stethoscope, castle, cpu, tree, bone…" autocomplete="off" />
         <div id="icoCats" class="ico-cats"></div>
       </div>
       <p id="icoCount" class="ico-count">Loading…</p>

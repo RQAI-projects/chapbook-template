@@ -175,7 +175,7 @@ const jsonLd = {
         <div class="article-body" data-reveal data-delay="0.1">
         <Content />
         {series && (
-          <aside class="series-contents" aria-label={`${series.name} — series contents`}>
+          <aside class="series-contents" aria-label={`${series.name}: series contents`}>
             <div class="sc-head">
               <span class="sc-eyebrow">Series</span>
               <a class="sc-title" href={withBase(`/series/${series.slug}/`)}>{series.name}</a>
@@ -185,7 +185,7 @@ const jsonLd = {
                 <li class={p.slug === post.slug ? 'sc-current' : ''}>
                   <span class="sc-n" aria-hidden="true">{i + 1}</span>
                   {p.slug === post.slug
-                    ? <span class="sc-this" aria-current="true">{p.data.title}<span class="sc-here"> — you’re here</span></span>
+                    ? <span class="sc-this" aria-current="true">{p.data.title}<span class="sc-here"> (you’re here)</span></span>
                     : <a href={withBase(`/blog/${p.slug}/`)}>{p.data.title}</a>}
                 </li>
               ))}
@@ -229,7 +229,7 @@ const jsonLd = {
           ) : <span />}
         </nav>
         <div class="post-cta">
-          <p>Thoughts, corrections, disagreements — all welcome.</p>
+          <p>Thoughts, corrections and disagreements are all welcome.</p>
           <div class="post-cta-btns">
             <a class="btn btn-primary" href={withBase('/contact/')}>Get in touch</a>
             <a class="btn btn-ghost" href={withBase('/posts/')}>More writing</a>

@@ -124,7 +124,7 @@ const visibleTopics = topics
             {posts.map((p, i) => (
               <PostCard post={p} readMins={readMins(p)} newest={i === 0} />
             ))}
-            <p class="no-posts" id="no-posts" hidden={posts.length > 0}>{posts.length ? 'Nothing here yet — pick another topic.' : 'No posts yet. New writing will appear here.'}</p>
+            <p class="no-posts" id="no-posts" hidden={posts.length > 0}>{posts.length ? 'Nothing here yet. Pick another topic.' : 'No posts yet. New writing will appear here.'}</p>
           </div>
           <!-- mobile-only topic bar (bottom) -->
           <nav class="wt-bar wt-bar-bottom" aria-label="Browse by topic">

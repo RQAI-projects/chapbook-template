@@ -21,7 +21,7 @@ const topicsWithPosts = topics.filter((t) => itemsByTopic[t.tag]?.length);
   <!-- =========================================================
        Full-viewport canvas section
        ========================================================= -->
-  <section class="galaxy-stage" aria-label="The Observatory — all articles as an orbital system">
+  <section class="galaxy-stage" aria-label="The Observatory: all articles as an orbital system">
     <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
     <div id="galaxy-overlay" aria-hidden="true"></div>
 
@@ -31,13 +31,13 @@ const topicsWithPosts = topics.filter((t) => itemsByTopic[t.tag]?.length);
     </div>
 
     <!-- legend: one button per planet — built from data.planets -->
-    <aside class="galaxy-legend" aria-label="Constellations — click to navigate to a planet">
+    <aside class="galaxy-legend" aria-label="Constellations: click to go to a planet">
       <p class="legend-title">Constellations</p>
       {data.planets.map((p) => (
         <button
           class="legend-row"
           data-slug={p.slug}
-          aria-label={`Focus on ${p.name} — ${p.subtitle}, ${p.count} posts`}
+          aria-label={`Focus on ${p.name}, ${p.subtitle}, ${p.count} posts`}
           type="button"
         >
           <span class="legend-dot" style={`background:${p.color}; box-shadow: 0 0 8px ${p.color}55`} aria-hidden="true"></span>
@@ -54,7 +54,7 @@ const topicsWithPosts = topics.filter((t) => itemsByTopic[t.tag]?.length);
       <div class="obs-acc-panel" id="obs-acc-panel" hidden>
         {data.planets.map((p) => (
           <button class="obs-acc-row" data-slug={p.slug} type="button"
-            aria-label={`Focus on ${p.name} — ${p.subtitle}, ${p.count} posts`}>
+            aria-label={`Focus on ${p.name}, ${p.subtitle}, ${p.count} posts`}>
             <span class="obs-acc-dot" style={`background:${p.color}; box-shadow:0 0 8px ${p.color}88`} aria-hidden="true"></span>
             <span class="obs-acc-name">{p.name}</span>
             <span class="obs-acc-sub">{p.subtitle}</span>
