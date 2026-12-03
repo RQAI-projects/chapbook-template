@@ -5,6 +5,7 @@
 // editor only. None of it changes how a page draws until a business uses it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderPage, needsSignature, payLine, payPage, PAY_HOSTS, REMINDER_LINE, PAY_WHEN_BOOK, PAID_HINT } from './render.mjs';
 import { professionalDetails } from '../professional.mjs';
 
@@ -273,4 +274,9 @@ test('ways to pay: the card’s own button words when it has no pay link, never 
   const block = (unpaid) => ({ type: 'plans', variant: 'rows', data: { unpaid, items: [{ name: 'Block', price: '£250', act: 'join' }] } });
   assert.match(draw([block('ask')], books), /Ask at reception/);
   assert.doesNotMatch(draw([block('none')], books), />Join</);
+});
+
+test('on a phone a small button, a pay button among them, is at least 44 pixels high (round D, payments walk)', () => {
+  const css = readFileSync(new URL('../../styles/blocks.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(max-width:760px\)\{\.cb-btn-small\{min-height:2\.75rem\}\}/);
 });

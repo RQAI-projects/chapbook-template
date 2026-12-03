@@ -64,6 +64,8 @@
 .cb-btn:hover{filter:brightness(.93)}.cb-btn:active{transform:translateY(1px)}
 .cb-btn-2{background:transparent;color:var(--ink);border-color:currentColor}
 .cb-btn-small{min-height:2.3rem;padding:.45rem .9rem;font-size:.88rem}
+/* A finger-sized target on a phone: at least 44 pixels (round D; pay buttons measured 42). */
+@media (max-width:760px){.cb-btn-small{min-height:2.75rem}}
 .cbp a:focus-visible,.cbp button:focus-visible,.cbp summary:focus-visible,.cbp input:focus-visible,.cbp textarea:focus-visible{outline:3px solid var(--cb-accent-text,var(--accent));outline-offset:3px}
 
 /* Pictures */
