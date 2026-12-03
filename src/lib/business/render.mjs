@@ -2,6 +2,7 @@
 // build and in Chapbook's live preview, so what a writer sees is what gets published.
 // All values are escaped; empty details stay hidden; nothing is invented.
 import {professionalDetails,contactHref,telHref,bookingText,paymentHref,sameText,ownText,hoursHtml} from '../professional.mjs';
+import {payLine} from '../pages/schema.mjs';
 
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HEX=/^#[0-9a-fA-F]{6}$/;
@@ -61,18 +62,21 @@ const svcPhoto=s=>img(s.image,'pro-service-photo');
 const lines=c=>c.map(x=>`<p>${esc(x)}</p>`).join('');
 const items=c=>c.map(x=>`<li>${esc(x)}</li>`).join('');
 const num=i=>String(i+1).padStart(2,'0');
+// "Pays securely through Stripe" under a pay button whose address the website recognises, as on
+// block pages; nothing for any other address (round D, payments review m12).
+const paySafe=href=>{const w=payLine(href);return w?`<span class="pro-paysafe">${esc(w)}</span>`:'';};
 // Offer wording, promotion code and the pay button, shared by every layout.
 export function serviceExtras(s){
  const pay=paymentHref(s);
  return (s.offer?`<p class="pro-offer">${esc(s.offer)}${s.promoCode?` <span>Code ${esc(s.promoCode)}</span>`:''}</p>`:'')
-  +(pay?`<p class="pro-pay-row"><a class="pro-button pro-pay" href="${esc(pay)}">${esc(s.payLabel||'Pay now')}</a></p>`:'');
+  +(pay?`<p class="pro-pay-row"><a class="pro-button pro-pay" href="${esc(pay)}">${esc(s.payLabel||'Pay now')}</a>${paySafe(pay)}</p>`:'');
 }
 export function serviceMenuHtml(services){
  return services.length?`<div class="service-menu">${services.map((s,i)=>`<article><span class="pro-number">${num(i)}</span><div>${svcPhoto(s)}<h3>${esc(s.name)}</h3>${s.description?`<p>${esc(s.description)}</p>`:''}${s.duration?`<small>${esc(s.duration)}</small>`:''}${s.bookingUrl?`<p><a class="pro-link" href="${esc(s.bookingUrl)}">Book ${esc(s.name)} ↗</a></p>`:''}${serviceExtras(s)}</div>${s.price?`<span class="pro-price">${esc(s.price)}</span>`:''}</article>`).join('')}</div>`:'';
 }
 const heroPhoto=c=>c.p.heroImage?`<figure class="pro-hero-photo">${img(c.p.heroImage,'',false)}</figure>`:'';
 const button=(c,text,cls='pro-button')=>c.cta?`<a class="${cls}" href="${esc(c.cta)}">${esc(text)}</a>`:'';
-const payAll=c=>c.p.paymentUrl?`<a class="pro-button pro-pay" href="${esc(c.p.paymentUrl)}">${esc(c.p.paymentLabel||'Pay online')}</a>`:'';
+const payAll=c=>c.p.paymentUrl?`<a class="pro-button pro-pay" href="${esc(c.p.paymentUrl)}">${esc(c.p.paymentLabel||'Pay online')}</a>${paySafe(c.p.paymentUrl)}`:'';
 const actions=(c,text,cls)=>{const a=button(c,text,cls),b=payAll(c);return a||b?`<div class="pro-actions">${a}${b}</div>`:'';};
 // The small line above the main heading. Left out when it would only repeat the heading, as it
 // does on a new website whose name is also its title.

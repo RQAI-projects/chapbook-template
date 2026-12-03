@@ -77,6 +77,8 @@
 .pro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem}.table-sign .pro-actions,.shop-sign .pro-actions,.still-opening .pro-actions,.petal-opening .pro-actions{justify-content:center}
 .pro-pay{background:transparent;color:var(--ink);border:2px solid var(--accent)}.pro-pay:hover{background:var(--accent);color:var(--pro-button-ink,#fff);filter:none}
 .clinic-site .clinic-panel .pro-pay,.practice-contact .pro-pay.pro-button,.contour-opening aside .pro-pay{background:transparent;color:inherit;border-color:currentColor;margin-top:.6rem}
+/* Who takes the payment, under a pay button (round D): its own line, in the colour around it. */
+.pro-paysafe{display:block;margin:.35rem 0 0;font-size:.84rem;line-height:1.4}.pro-actions .pro-paysafe,.trade-actions .pro-paysafe{flex-basis:100%;margin-top:-.4rem}
 .pro-pay-row{margin:.8rem 0 0}.pro-offer{margin:.5rem 0 0;font-size:.88rem;font-weight:650;color:var(--accent-text,var(--accent))}.pro-offer span{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border:1px dashed currentColor;font-weight:600;letter-spacing:.04em}
 .pulse-site .pro-offer,.pro-banner a{color:var(--accent-text,var(--accent))}
 .pro-banner{margin:-2rem 0 2.5rem;padding:.75rem 1rem;text-align:center;background:var(--accent);color:var(--pro-button-ink,#fff);font-weight:600;font-size:.95rem;border-radius:var(--pro-corner,var(--radius,0))}

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderBusinessHome, designDetails, designCss, effectiveColours, contrast, readableOn, BUSINESS_LAYOUTS, serviceMenuHtml, defaultTitles } from './render.mjs';
 import { safeImage, paymentHref, professionalDetails, safeNavHref } from '../professional.mjs';
 
@@ -154,4 +155,18 @@ test('the small line above the main heading is left out when it only repeats the
 test('starter wording is never drawn as the introduction', () => {
   for (const t of BUSINESS_LAYOUTS) assert.ok(!renderBusinessHome({ theme: t, site: { name: 'N', masthead: 'M', tagline: 'A line about your blog.' } }).includes('your blog'), t);
   assert.ok(renderBusinessHome({ theme: 'shopfront', site: { name: 'N', masthead: 'M', tagline: 'Bread baked every morning.' } }).includes('Bread baked every morning.'));
+});
+
+test('classic designs say who takes the payment under each pay button, as block pages do (round D, payments review m12)', () => {
+  const one = (pro) => renderBusinessHome({ theme: 'table', site: { name: 'N', masthead: 'N', tagline: 'T', professional: { ...full, ...pro } }, posts: [] });
+  for (const t of BUSINESS_LAYOUTS) {
+    const h = renderBusinessHome({ theme: t, site: { name: 'N', masthead: 'N', tagline: 'T', professional: { ...full, paymentUrl: 'https://paypal.me/sam' } }, posts: [] });
+    // The service's Stripe button and the general PayPal button each say so, once.
+    assert.equal((h.match(/<span class="pro-paysafe">Pays securely through Stripe<\/span>/g) || []).length, 1, t);
+    assert.equal((h.match(/<span class="pro-paysafe">Pays securely through PayPal<\/span>/g) || []).length, 1, t);
+  }
+  // An address the website does not recognise gets no line.
+  const other = one({ paymentUrl: 'https://example.com/pay', services: [{ name: 'Svc', paymentUrl: 'https://example.com/svc' }] });
+  assert.ok(other.includes('https://example.com/pay') && !other.includes('pro-paysafe'));
+  assert.match(readFileSync(new URL('../../styles/professional.css', import.meta.url), 'utf8'), /\.pro-paysafe\{display:block/);
 });
