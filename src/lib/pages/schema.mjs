@@ -196,9 +196,13 @@ export const PAY_HOSTS = [
 export function payPage(href) {
   let u;
   try { u = new URL(String(href ?? '').trim()); } catch { return null; }
-  if (u.protocol !== 'https:' || u.username || u.password) return null;
+  // No port: a payment service's page never has one (round D, payments review N1).
+  if (u.protocol !== 'https:' || u.username || u.password || u.port) return null;
   const host = u.hostname.toLowerCase().replace(/\.$/, ''), path = u.pathname || '/';
-  const hit = PAY_HOSTS.find((h) => h.host === host && path.toLowerCase().startsWith(h.path || '/')
+  // A path without a slash at its end ("/donate") must be the whole path or be followed by one
+  // ("/donate/"), never "/donatexyz" (review N2).
+  const under = (p, at) => (at.endsWith('/') ? p.startsWith(at) : p === at || p.startsWith(`${at}/`));
+  const hit = PAY_HOSTS.find((h) => h.host === host && under(path.toLowerCase(), h.path || '/')
     && (h.query ? h.query.some((q) => u.searchParams.get(q)) : path.length > (h.path || '/').length));
   if (!hit) return null;
   return { name: hit.name, test: !!hit.test || (hit.name === 'Stripe' && /^\/test_/i.test(path)) };

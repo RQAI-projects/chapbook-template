@@ -27,6 +27,12 @@ test('a pay page is named from its address, and test pages are known for what th
   assert.ok(PAY_HOSTS.every((h) => h.host && h.name));
 });
 
+test('a pay address with a port, or a path that only starts like a known one, is not recognised (round D, payments review N1, N2)', () => {
+  for (const href of ['https://buy.stripe.com:8443/abc', 'https://paypal.me:444/sam', 'https://www.paypal.com/donatexyz?hosted_button_id=1', 'https://www.paypal.com/cgi-bin/webscrx?hosted_button_id=1']) assert.equal(payPage(href), null, href);
+  // The real ones still are, a default port included.
+  for (const href of ['https://buy.stripe.com:443/abc', 'https://www.paypal.com/donate?hosted_button_id=1', 'https://www.paypal.com/donate/?hosted_button_id=1', 'https://www.paypal.com/cgi-bin/webscr?hosted_button_id=1', 'https://www.paypal.com/paypalme/sam', 'https://www.paypal.com/ncp/payment/ABC']) assert.equal(payPage(href)?.name, href.includes('stripe') ? 'Stripe' : 'PayPal', href);
+});
+
 test('every pay button says who takes the payment, and nothing is said for an address not recognised', () => {
   const plans = { type: 'plans', variant: 'cards', data: { heading: 'Ways to pay', items: [{ name: 'Session', price: '£60', pay: { label: 'Pay now', href: STRIPE } }, { name: 'Other', price: '£5', pay: { label: 'Pay', href: 'https://example.com/pay' } }] } };
   const html = draw([plans]);
