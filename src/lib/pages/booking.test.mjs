@@ -5,7 +5,7 @@
 // editor only. None of it changes how a page draws until a business uses it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderPage, needsSignature, payLine, payPage, PAY_HOSTS, REMINDER_LINE, PAY_WHEN_BOOK } from './render.mjs';
+import { renderPage, needsSignature, payLine, payPage, PAY_HOSTS, REMINDER_LINE, PAY_WHEN_BOOK, PAID_HINT } from './render.mjs';
 import { professionalDetails } from '../professional.mjs';
 
 const page = (blocks) => ({ v: 1, title: 'Test', slug: 'test', look: {}, blocks });
@@ -44,7 +44,7 @@ test('dated places: two steps said plainly, or Pay when you book; the time zone 
   const row = (extra) => ({ type: 'spaces', variant: 'rows', data: { items: [{ name: 'Class', date: '2026-12-01', time: '6pm', capacity: 8, left: 3, link: { label: 'Book', href: '@booking' }, ...extra }] } });
   const two = draw([row({ pay: { label: 'Pay now', href: STRIPE } })]);
   assert.match(two, /<span class="cb-thenpay">Book your place, then pay\.<\/span><span class="cb-paysafe">Pays securely through Stripe<\/span>/);
-  const BOOKS = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage' }) };
+  const BOOKS = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: true }) };
   const paid = draw([row({ pay: { label: 'Pay now', href: STRIPE }, paid: true })], BOOKS);
   assert.ok(paid.includes(`<span class="cb-paid">${PAY_WHEN_BOOK}</span>`) && !paid.includes('cb-order-pay') && !paid.includes('Pay now') && !paid.includes('cb-thenpay'));
   // With nowhere to book online (Book becomes Call), it promises nothing and keeps its pay button
@@ -52,7 +52,7 @@ test('dated places: two steps said plainly, or Pay when you book; the time zone 
   const phoneOnly = draw([row({ pay: { label: 'Pay now', href: STRIPE }, paid: true })]);
   assert.ok(!phoneOnly.includes('cb-paid') && phoneOnly.includes('Pay now'));
   // Its own booking page is enough.
-  assert.ok(draw([row({ link: { label: 'Book', href: 'https://cal.com/sam/class' }, paid: true })]).includes('cb-paid'));
+  assert.ok(draw([row({ link: { label: 'Book', href: 'https://cal.com/sam/class' }, paid: true })], { site: withPro({ payOn: true }) }).includes('cb-paid'));
   const zoned = draw([row({})], { site: withPro({ zoneLabel: 'UK time' }) });
   assert.match(zoned, /<span class="cb-sp-time">6pm <span class="cb-sp-zone">UK time<\/span><\/span>/);
   assert.ok(!draw([row({})]).includes('cb-sp-zone'), 'no zone until one is set');
@@ -61,7 +61,7 @@ test('dated places: two steps said plainly, or Pay when you book; the time zone 
 
 test('a booking item can say Pay when you book', () => {
   const strip = (v) => ({ type: 'bookstrip', variant: v, data: { heading: 'Book', items: [{ name: 'Sports massage', duration: '60 min', price: '£55', paid: true }, { name: 'Follow-up', duration: '30 min' }] } });
-  const BOOKS = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage' }) };
+  const BOOKS = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: true }) };
   for (const v of ['strip', 'cards']) {
     const html = draw([strip(v)], BOOKS);
     assert.equal((html.match(/<span class="cb-paid">Pay when you book<\/span>/g) || []).length, 1, v);
@@ -73,7 +73,38 @@ test('a booking item can say Pay when you book', () => {
   const edit = draw([{ ...strip('strip'), id: 'b1' }], { editable: true, ...BOOKS });
   assert.ok(edit.includes('cb-paid'));
   const editCall = draw([{ ...strip('strip'), id: 'b1' }], { editable: true });
-  assert.ok(!editCall.includes('cb-paid') && editCall.includes('Pay when you book shows on your website once your booking link is set'));
+  assert.ok(!editCall.includes('cb-paid') && editCall.includes(PAID_HINT));
+});
+
+test('Pay when you book is said only where Book opens a booking page and payment at booking is switched on (round D, payments review M4)', () => {
+  const row = (link) => ({ type: 'spaces', variant: 'rows', data: { items: [{ name: 'Class', date: '2026-12-01', time: '6pm', capacity: 8, left: 3, paid: true, pay: { label: 'Pay now', href: STRIPE }, ...(link ? { link: { label: 'Book', href: link } } : {}) }] } });
+  const strip = (link) => ({ type: 'bookstrip', variant: 'strip', data: { heading: 'Book', items: [{ name: 'Massage', price: '£55', paid: true, ...(link ? { link: { label: 'Book', href: link } } : {}) }] } });
+  const ON = withPro({ payOn: true, email: 'sam@example.com' }), BOOKING_ON = withPro({ payOn: true, email: 'sam@example.com', bookingUrl: 'https://cal.com/sam/massage' });
+  // Book opens the Contact page, a phone or an email: nothing takes a payment there.
+  for (const link of ['/contact/', 'tel:01632960123', 'mailto:sam@example.com', '@phone', '@email']) {
+    for (const site of [ON, BOOKING_ON]) {
+      const d = draw([row(link)], { site }), s = draw([strip(link)], { site });
+      assert.ok(!d.includes('cb-paid') && d.includes('Pay now'), `class, ${link}: its own Pay button shows instead`);
+      assert.ok(!s.includes('cb-paid') && !s.includes('You pay when you book'), `strip, ${link}`);
+    }
+  }
+  // An https booking page, but payment at booking not ticked in Details and booking: nothing said.
+  for (const site of [withPro({ bookingUrl: 'https://cal.com/sam/massage' }), withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: false })]) {
+    assert.ok(!draw([row()], { site }).includes('cb-paid'));
+    assert.ok(!draw([row('https://cal.com/sam/class')], { site }).includes('cb-paid'));
+    assert.ok(!draw([strip('@booking')], { site }).includes('cb-paid'));
+  }
+  // Both: said.
+  assert.ok(draw([row()], { site: BOOKING_ON }).includes('cb-paid'));
+  assert.ok(draw([row('@booking')], { site: BOOKING_ON }).includes('cb-paid'));
+  assert.ok(draw([strip('https://cal.com/sam/other')], { site: ON }).includes('cb-paid'));
+  // The editor says what is missing.
+  const ed = (site, link) => draw([{ ...strip(link), id: 'b1' }], { editable: true, site });
+  assert.ok(ed(withPro({ bookingUrl: 'https://cal.com/sam/massage' })).includes(PAID_HINT));
+  assert.ok(ed(BOOKING_ON, '/contact/').includes(PAID_HINT));
+  assert.ok(!ed(BOOKING_ON).includes(PAID_HINT));
+  assert.equal(professionalDetails({ payOn: true }).payOn, true);
+  for (const v of [false, 'yes', 1, undefined]) assert.equal(professionalDetails({ payOn: v }).payOn, false);
 });
 
 test('a monthly plan can link to the payment service’s own page for members', () => {
@@ -156,7 +187,7 @@ test('an older page with none of this draws exactly as before', () => {
 
 test('ways to pay: a card whose price asks leads to Contact; other words keep Book or Call (walk and review, 23 Nov)', () => {
   const plans = (price) => ({ type: 'plans', variant: 'cards', data: { items: [{ name: 'Clubs and teams', price }] } });
-  const site = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage' }) };
+  const site = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: true }) };
   for (const price of ['Ask', 'Ask for a quote', 'Quote', 'quoted', 'POA', 'On request', 'TBC', '', '  ']) {
     assert.match(draw([plans(price)], site), /<a class="cb-btn cb-btn-2 cb-pl-pay" href="\/contact\/"[^>]*>Get in touch<\/a>/, price);
   }
@@ -166,7 +197,7 @@ test('ways to pay: a card whose price asks leads to Contact; other words keep Bo
   }
 });
 test('Pay when you book is said once, even on pages saved from the earlier samples (review, 23 Nov)', () => {
-  const BOOKS = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage' }) };
+  const BOOKS = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: true }) };
   for (const note of ['You pay when you book. Move or cancel up to 24 hours before at no cost.', 'You pay for a power hour when you book. Move it up to 48 hours before at no cost.']) {
     const html = draw([{ type: 'bookstrip', variant: 'strip', data: { heading: 'Book', note, items: [{ name: 'A', price: '£35', paid: true }, { name: 'B', price: '£55', paid: true }] } }], BOOKS);
     assert.equal((html.match(/when you book/gi) || []).length - (html.match(/Pay when you book<\/span>/g) || []).length, 1, note);
@@ -193,7 +224,7 @@ test('a Full date offers the waiting list by email with its name, or a call (new
 });
 
 test('a calendar that does not load has words and links ready to show (newcomer walk, 23 Nov)', () => {
-  const html = draw([{ type: 'booking', variant: 'calendar', data: { heading: 'Book' } }], { site: withPro({ bookingUrl: 'https://cal.com/sam/massage' }) });
+  const html = draw([{ type: 'booking', variant: 'calendar', data: { heading: 'Book' } }], { site: withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: true }) });
   assert.match(html, /<p class="cb-booking-fail" hidden>The calendar did not load\. <a href="https:\/\/cal\.com\/sam\/massage" rel="noopener">Open booking in a separate page<\/a>, or call <a href="tel:01632960123">01632 960 123<\/a>\.<\/p>/);
 });
 
@@ -222,7 +253,7 @@ test('a price asks only with no digit and a way of asking, as whole words (revie
 });
 test('ways to pay: the card’s own button words when it has no pay link, never guessed (app walk, 24 Nov)', () => {
   const plans = (x) => ({ type: 'plans', variant: 'rows', data: { items: [{ name: 'Block of five', price: '£250', ...x }] } });
-  const books = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage' }) };
+  const books = { site: withPro({ bookingUrl: 'https://cal.com/sam/massage', payOn: true }) };
   assert.match(draw([plans({ act: 'ask' })], books), /href="\/contact\/"[^>]*>Ask about this<\/a>/);
   assert.match(draw([plans({ act: 'contact' })], books), /href="\/contact\/"[^>]*>Get in touch<\/a>/);
   assert.match(draw([plans({ act: 'join' })], books), /href="\/appointments\/"[^>]*>Join<\/a>/);

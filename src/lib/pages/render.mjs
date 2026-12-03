@@ -304,12 +304,16 @@ function BTNS(C, b, buttons = [], cls = 'cb-actions') {
 const payNote = (href) => { const w = payLine(href); return w ? `<span class="cb-paysafe">${esc(w)}</span>` : ''; };
 const thenPay = (pay, place = 'time') => `<span class="cb-thenpay">Book your ${place}, then ${/deposit/i.test(pay?.label || '') ? 'pay the deposit' : 'pay'}.</span>`;
 export const PAY_WHEN_BOOK = 'Pay when you book';
-// "Pay when you book" is only said where there is a booking page to pay on: the item's own
-// booking link or the website's. With only a phone to call it would promise what cannot happen
-// (newcomer walk, 23 Nov). The strip then also says it once, under the choices.
-const paysOnBooking = (C, x) => !!x?.paid && !!((x.link?.href && x.link.href !== '@booking') || C.biz?.bookingUrl);
+// "Pay when you book" is only said where there is a booking page to pay on: Book opens the item's
+// own https booking page, or the website's booking link. With only a phone to call, the Contact
+// page or an email it would promise what cannot happen (newcomer walk, 23 Nov; payments review M4,
+// round D), and so it would while the owner has not ticked, in Details and booking, that payment as
+// people book is switched on in their booking service (payOn). The strip then also says it once,
+// under the choices.
+const bookTarget = (C, x) => { const own = String(x?.link?.href || '').trim(); return own && own !== '@booking' ? own : String(C.biz?.bookingUrl || ''); };
+const paysOnBooking = (C, x) => !!x?.paid && C.biz?.payOn === true && /^https:\/\/[^\s"<>]+$/i.test(bookTarget(C, x));
 export const PAY_WHEN_BOOK_LINE = 'You pay when you book.';
-const PAID_HINT = 'Pay when you book shows on your website once your booking link is set in Details & booking.';
+export const PAID_HINT = 'Pay when you book shows on your website only when Book opens a booking page (your booking link in Details & booking, or the choice’s own) and, in Details & booking, you have ticked that payment as people book is switched on.';
 // Only once the business has ticked that booking emails and the day-before reminder are switched
 // on in its booking service (Details and booking).
 export const REMINDER_LINE = 'You will get an email to confirm your booking, and a reminder the day before.';

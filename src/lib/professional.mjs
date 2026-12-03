@@ -120,6 +120,9 @@ export function professionalDetails(value={},{allowDataImages=false}={}){
     // service (Cal.com or Google), and ticked so in Details and booking. Only then does the website
     // promise them beside Book.
     reminders:p.reminders===true,
+    // The business has switched on payment as people book in its booking service, and ticked so in
+    // Details and booking. Only then does a choice ticked Pay when you book say so (round D, M4).
+    payOn:p.payOn===true,
     cqcId:/^1-\d{6,12}$/.test(text(p.cqcId,20))?text(p.cqcId,20):'',
     cqcRating:CQC_RATING_KEYS.includes(p.cqcRating)?p.cqcRating:'',
     cqcDate:isoDay(p.cqcDate),
