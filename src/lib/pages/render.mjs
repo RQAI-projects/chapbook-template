@@ -2104,6 +2104,10 @@ export function linkServices(b, C) {
   // card's heading, as the samples have it ("30 minutes", "60 minutes", "90 minutes").
   const singles = items.filter((x) => x?.service && list.has(x.service)).map((x) => list.get(x.service));
   const byLength = b.type === 'plans' && singles.length > 1 && singles.every((s) => s.name === singles[0].name && s.duration) && new Set(singles.map((s) => s.duration)).size === singles.length;
+  // Otherwise a ways-to-pay card, which has no place of its own for the length, shows it in its
+  // heading when another card in the section is the same service in another length, so "Sports
+  // massage" is never drawn three times over (round D, new-business walk P4).
+  const twinOf = (svc) => b.type === 'plans' && !byLength && !!svc.duration && singles.some((s) => s !== svc && s.name === svc.name && s.duration !== svc.duration);
   const out = [];
   items.forEach((x) => {
     if (!x || !(x.service || x.services?.length)) { out.push(x); fields.push(null); return; }
@@ -2141,7 +2145,7 @@ export function linkServices(b, C) {
       // all, as the card chooses (round C build review S6: the samples keep their look). A ways-to-pay
       // section of one service in several lengths shows the length as the heading.
       const shows = x.lengthShows;
-      y.name = line('name', shows === 'heading' && svc.duration ? `${svc.name}, ${lengthHeading(svc.duration)}` : byLength && shows !== 'hidden' && shows !== 'heading' ? lengthHeading(svc.duration) : svc.name);
+      y.name = line('name', (shows === 'heading' || (shows !== 'hidden' && twinOf(svc))) && svc.duration ? `${svc.name}, ${lengthHeading(svc.duration)}` : byLength && shows !== 'hidden' && shows !== 'heading' ? lengthHeading(svc.duration) : svc.name);
       if (take.includes('duration')) { if (shows === 'heading' || shows === 'hidden') delete y.duration; else y.duration = line('duration', svc.duration); }
       y.price = line('price', svc.price);
       if (take.includes('pay')) {

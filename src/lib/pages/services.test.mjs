@@ -65,6 +65,16 @@ test('ways to pay: one service in several lengths shows the length as the headin
   assert.deepEqual({ ...m[1], id: '' }, { ...block('plans', [{ name: 'Clubs and teams', price: 'Ask' }]).data.items[0], id: '' });
 });
 
+test('ways to pay with one service in several lengths beside another service: each length still shows (round D, new-business walk P4)', () => {
+  const site = { ...SITE, professional: { ...SITE.professional, services: [...LIST, { id: 'hs', name: 'Hot stone recovery', duration: '45 min', price: '£48' }] } };
+  const b = linkServices(block('plans', [{ service: 'kn30' }, { service: 'kn60' }, { service: 'kn90' }, { service: 'hs' }], 'ladder'), C(site));
+  assert.deepEqual(b.data.items.map((x) => x.name), ['Sports massage, 30 minutes', 'Sports massage, 60 minutes', 'Sports massage, 90 minutes', 'Hot stone recovery']);
+  // A card set to show no length keeps the plain name; one service in each name is drawn as before.
+  const hidden = linkServices(block('plans', [{ service: 'kn30', lengthShows: 'hidden' }, { service: 'kn60' }, { service: 'hs' }], 'ladder'), C(site));
+  assert.deepEqual(hidden.data.items.map((x) => x.name), ['Sports massage', 'Sports massage, 60 minutes', 'Hot stone recovery']);
+  assert.deepEqual(linkServices(block('plans', [{ service: 'kn30' }, { service: 'mo' }]), C(site)).data.items.map((x) => x.name), ['Sports massage', 'Monthly']);
+});
+
 test('a summary card works out "From" and the lengths from the services it covers, so it cannot go stale', () => {
   const x = linkServices(block('services', [{ services: ['kn60', 'kn30', 'kn90'], description: 'Firm work' }], 'flip'), C()).data.items[0];
   assert.deepEqual([x.name, x.duration, x.price], ['Sports massage', '30 to 90 min', 'From £35']);
