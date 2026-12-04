@@ -329,7 +329,8 @@ export function seatsOn(slots, day) {
 }
 
 // A currency written as a sign (£, €, $…) or a code (GBP, kr…). Codes that mean one sign are
-// read as that sign, so "£5" and "5 GBP" are the same currency.
+// read as that sign, so "£5" and "5 GBP" are the same currency. The code itself is kept too
+// (`code`), because "$" alone could be one of several dollars and "USD" cannot (round D review F1).
 const CODES = 'GBP|EUR|USD|AUD|CAD|NZD|CHF|SEK|NOK|DKK|ISK|PLN|CZK|HUF|JPY|INR|ZAR|kr|zł|Kč|Ft|Rs|R';
 const AS_SIGN = { GBP: '£', EUR: '€', USD: '$', JPY: '¥', INR: '₹', RS: '₹' };
 const MARK = String.raw`\p{Sc}|(?:${CODES})(?![\p{L}])`;
@@ -369,7 +370,8 @@ export function parsePrice(text) {
   if (!m || (m[1] && m[3])) return { pence: null, sign: '', free: false };
   const pence = amountOf(m[2]);
   if (pence === null) return { pence: null, sign: '', free: false };
-  return { pence, sign: markOf(m[1] || m[3] || ''), free: pence === 0 };
+  const typed = String(m[1] || m[3] || '').toUpperCase();
+  return { pence, sign: markOf(m[1] || m[3] || ''), code: /^[A-Z]{3}$/.test(typed) ? typed : '', free: pence === 0 };
 }
 // 1900 pence and "£" → "£19"; 1950 → "£19.50"; 125000 → "£1,250". A code goes after: "1,500 kr".
 export function formatMoney(pence, sign = '') {
@@ -382,7 +384,7 @@ export const clampQty = (n) => Math.max(0, Math.min(99, Math.round(Number(n)) ||
 // and their currency is the one they share; if they do not share one there is no single total.
 export function orderTotal(lines) {
   let pence = 0, count = 0, onRequest = 0, priced = 0;
-  const signs = new Set();
+  const signs = new Set(), codes = new Set();
   for (const l of lines) {
     const qty = clampQty(l.qty);
     if (!qty) continue;
@@ -391,14 +393,18 @@ export function orderTotal(lines) {
     if (p.pence === null) { onRequest += qty; continue; }
     priced += qty; pence += p.pence * qty;
     if (p.sign && p.pence) signs.add(p.sign);
+    if (p.code && p.pence) codes.add(p.code);
   }
-  return { pence, sign: [...signs][0] || '', count, onRequest, priced, mixed: signs.size > 1 };
+  // `code`: the one currency code typed beside the chosen prices ("12 USD"), or ''.
+  return { pence, sign: [...signs][0] || '', code: codes.size === 1 ? [...codes][0] : '', count, onRequest, priced, mixed: signs.size > 1 || codes.size > 1 };
 }
 // A PayPal.me link with no amount in it (paypal.me/name) is given the order's total, so the
 // customer does not have to type it: paypal.me/name/19.50GBP. Only a single total in a currency
-// that is known for certain and that PayPal takes is filled in. A "$" total (and "USD", read as
-// "$") goes on with no code, paypal.me/name/19.50, which PayPal asks for in the account's own
-// currency: a business pricing in dollars takes dollars (round D, payments review M7). A "¥"
+// that is known for certain and that PayPal takes is filled in, with its code: "£", "€" or a
+// typed code ("12 USD" gives /12.00USD, round D review F1: without the code PayPal would ask for
+// 12 in the account's own currency, perhaps pounds). A bare "$" total goes on with no code,
+// paypal.me/name/19.50, which PayPal asks for in the account's own currency: a business pricing
+// in dollars takes dollars (round D, payments review M7). A "¥"
 // could be yen or yuan, and a price with no currency could be anything, so with those, with
 // anything priced on request, or with no total, the link stays exactly as it was pasted, and so
 // does every other kind of pay link.
@@ -408,9 +414,8 @@ const WHOLE_ONLY = new Set(['JPY', 'HUF', 'TWD']);
 export function payWithTotal(href, t) {
   const m = PAYPAL_ME.exec(String(href || '').trim());
   if (!m || !t || t.mixed || t.onRequest || !t.priced || !(t.pence > 0)) return href;
-  if (t.sign === '$') return `${m[1]}/${m[2]}/${(t.pence / 100).toFixed(2)}${m[3] || ''}`;
-  const code = t.sign === '£' ? 'GBP' : t.sign === '€' ? 'EUR' : t.sign;
-  if (!PAYPAL_CODES.has(code)) return href;
+  const code = t.code || (t.sign === '£' ? 'GBP' : t.sign === '€' ? 'EUR' : t.sign);
+  if (!PAYPAL_CODES.has(code)) return t.sign === '$' && !t.code ? `${m[1]}/${m[2]}/${(t.pence / 100).toFixed(2)}${m[3] || ''}` : href;
   const amount = WHOLE_ONLY.has(code) ? String(Math.round(t.pence / 100)) : (t.pence / 100).toFixed(2);
   return `${m[1]}/${m[2]}/${amount}${code}${m[3] || ''}`;
 }

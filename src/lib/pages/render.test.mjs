@@ -660,7 +660,7 @@ test('page actions: a price counts only when it is one plain amount; totals in o
   assert.equal(A.formatMoney(1900, '£'), '£19'); assert.equal(A.formatMoney(125005, '£'), '£1,250.05'); assert.equal(A.formatMoney(150000, 'kr'), '1,500 kr');
   const lines = [{ name: 'House espresso', price: '£9.50', qty: 2 }, { name: 'Cake', price: '2 for £5', qty: 1 }, { name: 'Tap water', price: 'Free', qty: 1 }, { name: 'Flat white', price: '£3.40', qty: 0 }];
   const t = A.orderTotal(lines);
-  assert.deepEqual(t, { pence: 1900, sign: '£', count: 4, onRequest: 1, priced: 3, mixed: false });
+  assert.deepEqual(t, { pence: 1900, sign: '£', code: '', count: 4, onRequest: 1, priced: 3, mixed: false });
   assert.equal(A.totalText(t), 'Total: £19 for 4 items, plus 1 priced on request');
   assert.equal(A.totalText(A.orderTotal([{ name: 'Water', price: 'Free', qty: 2 }])), 'Total: free for 2 items');
   assert.equal(A.orderTotal([{ name: 'A', price: '€1.500', qty: 1 }, { name: 'B', price: '£2', qty: 0 }]).sign, '€', 'the currency comes from the chosen items only');
@@ -816,7 +816,15 @@ test('page actions: a PayPal.me pay link with no amount is given the order total
   // currency (PayPal.Me help: "paypal.me/name/25" asks for 25.00 in your default currency). A price
   // in USD is read as "$", so it is the same.
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '$12.50', qty: 2 }])), 'https://paypal.me/harbour/25.00');
-  assert.equal(A.payWithTotal('https://paypal.me/harbour?country.x=US', total([{ name: 'A', price: '12 USD', qty: 1 }])), 'https://paypal.me/harbour/12.00?country.x=US');
+  // A typed code goes on the link, so a pounds account is never asked for 12 pounds (round D review F1).
+  assert.equal(A.payWithTotal('https://paypal.me/harbour?country.x=US', total([{ name: 'A', price: '12 USD', qty: 1 }])), 'https://paypal.me/harbour/12.00USD?country.x=US');
+  assert.equal(A.payWithTotal('https://paypal.me/shop', total([{ name: 'A', price: 'USD 12', qty: 1 }])), 'https://paypal.me/shop/12.00USD');
+  assert.equal(A.payWithTotal('https://paypal.me/shop', total([{ name: 'A', price: '12 EUR', qty: 1 }])), 'https://paypal.me/shop/12.00EUR');
+  assert.equal(A.payWithTotal('https://paypal.me/shop', total([{ name: 'A', price: '12 gbp', qty: 1 }])), 'https://paypal.me/shop/12.00GBP');
+  assert.equal(A.payWithTotal('https://paypal.me/shop', total([{ name: 'A', price: '12 CAD', qty: 1 }])), 'https://paypal.me/shop/12.00CAD');
+  assert.equal(A.payWithTotal('https://paypal.me/shop', total([{ name: 'A', price: '$10', qty: 1 }, { name: 'B', price: '2 USD', qty: 1 }])), 'https://paypal.me/shop/12.00USD', 'a bare $ beside a typed USD is USD');
+  assert.equal(A.payWithTotal('https://paypal.me/shop', total([{ name: 'A', price: '$12', qty: 1 }])), 'https://paypal.me/shop/12.00', 'a bare $ stays without a code');
+  assert.equal(A.parsePrice('12 USD').code, 'USD'); assert.equal(A.parsePrice('$12').code, ''); assert.equal(A.parsePrice('£12').code, '');
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '$2', qty: 1 }, { name: 'B', price: '£2', qty: 1 }])), 'https://paypal.me/harbour', 'mixed: nothing');
   for (const price of ['¥88', '12.50', 'ISK 1.500', 'ZAR 150']) assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price, qty: 1 }])), 'https://paypal.me/harbour', `${price}: a currency not known for certain, or one PayPal does not take, is not filled in`);
   assert.equal(A.payWithTotal('https://paypal.me/harbour', total([{ name: 'A', price: '1 500 HUF', qty: 1 }])), 'https://paypal.me/harbour/1500HUF', 'whole numbers where PayPal wants them');
