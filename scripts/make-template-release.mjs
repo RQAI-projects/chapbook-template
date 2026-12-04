@@ -7,8 +7,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const RELEASE = 8;
-export const VERSION = '2026.11.24.8';
+export const RELEASE = 9;
+export const VERSION = '2026.12.03.9';
 // Code that belongs to the template. A writer's posts, pictures and settings are never listed.
 export const MANAGED = ['astro.config.mjs', 'package.json', 'package-lock.json', 'public/fonts/', 'public/icons-manifest.json', 'public/icons-sprite.svg', 'scripts/', 'src/components/', 'src/content/config.ts', 'src/data/emoji-glyphs.json', 'src/data/themes.json', 'src/env.d.ts', 'src/layouts/', 'src/lib/', 'src/pages/', 'src/plugins/', 'src/scripts/', 'src/styles/'];
 const SKIP = /\.test\.mjs$/;
