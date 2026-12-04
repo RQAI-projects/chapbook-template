@@ -410,7 +410,7 @@
         "postsTitle": "Front Page",
         "topicsLabel": "The Desks",
         "aboutLabel": "The Masthead",
-        "tagline": "All the news that fits — and some that doesn't.",
+        "tagline": "All the news that fits, and some that doesn't.",
         "topicNames": {
           "marrow": "Living",
           "forge": "Technology",
@@ -508,7 +508,7 @@
       "name": "Neon",
       "category": "creative",
       "hero": "marquee",
-      "description": "After-dark and electric — inky violet-black, glowing cyan and magenta, and type that hums.",
+      "description": "After-dark and electric, inky violet-black, glowing cyan and magenta, and type that hums.",
       "preview": {
         "bg": "#0a0812",
         "ink": "#f3ecff",

@@ -17,3 +17,12 @@ test('no long dashes in the words the design shows visitors', () => {
   }
   assert.deepEqual(found, []);
 });
+
+// A theme's words reach visitors too: its demo tagline fills an empty one on every new blog
+// (index.astro), and its name and description show where looks are chosen (round D review).
+test('no long dashes in the themes’ own words', () => {
+  const themes = JSON.parse(readFileSync(join(src, 'data/themes.json'), 'utf8')), found = [];
+  const walk = (v, at) => { if (typeof v === 'string') { if (/[—–]/.test(v)) found.push(`${at}: ${v.slice(0, 80)}`); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!k.startsWith('$')) walk(x, `${at}.${k}`); };
+  walk(themes, 'themes.json');
+  assert.deepEqual(found, []);
+});

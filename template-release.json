@@ -97,7 +97,7 @@
   "src/components/professional/ServiceMenu.astro": "bfdf013e64cddd5570be6d7b365293c955e8704b",
   "src/content/config.ts": "f91d96294c60f03995c78f6627f1d2d42323a8e2",
   "src/data/emoji-glyphs.json": "fbce9d599689947db66706c8c88668a38b43bfe5",
-  "src/data/themes.json": "df20053df41baa7695e7b88a0a511677f148c911",
+  "src/data/themes.json": "d69cb6a85e20636defc6fee7a08e6275287a70d7",
   "src/env.d.ts": "2219b8d1d77e5d82fd9e4f5cee00ef0873ca83de",
   "src/layouts/Base.astro": "dd583c1322b67b602ca341e16e0ed79ac12940a0",
   "src/lib/about.mjs": "0d821ea5a95b6f94f4bf7e94ecc036f62a3108db",
@@ -212,6 +212,16 @@
   "src/styles/themes/zine.css": "2965c02c12970fa7f0fc3edda3f35301593a17c1"
  },
  "history": {
+  "src/data/themes.json": [
+   "df20053df41baa7695e7b88a0a511677f148c911",
+   "947f1a1a32aa15dbd88851f89c2a41bfb5723f79",
+   "3869b2c9b318918c8e75103ce3bc691adcec3357",
+   "c9784af741d295469e0c256fbeee8dde7c2296bd",
+   "280798e190c14d1f9d82b064ae9dcedc55fd5b1a",
+   "6e88c6a4af5e9e29476db6321ff050da9a7f55dc",
+   "1e92d279e921283aa6a844f53f108ff917f92c92",
+   "9d30cb4bf9956d47c725acbabad1ec5d6d6f74b9"
+  ],
   "scripts/make-template-release.mjs": [
    "6ee4b0da71c91c8ddc5bbe4674c9e6a12981af53",
    "694cef0bd3063ee6e1947c2c56b1eb92c3c034af",
@@ -569,15 +579,6 @@
    "bf8152f0b8069ece615c70d3552cb496e97b0df4",
    "767f7cd65f0a28cd93411313c13ff3d30b1d5fe5",
    "566e26987acbdb857612c6f4c799d0fc3f68e4e8"
-  ],
-  "src/data/themes.json": [
-   "947f1a1a32aa15dbd88851f89c2a41bfb5723f79",
-   "3869b2c9b318918c8e75103ce3bc691adcec3357",
-   "c9784af741d295469e0c256fbeee8dde7c2296bd",
-   "280798e190c14d1f9d82b064ae9dcedc55fd5b1a",
-   "6e88c6a4af5e9e29476db6321ff050da9a7f55dc",
-   "1e92d279e921283aa6a844f53f108ff917f92c92",
-   "9d30cb4bf9956d47c725acbabad1ec5d6d6f74b9"
   ],
   "src/styles/headers.css": [
    "3bbe832f4872134220bc25cdbc44459dd8e2a1b3",
